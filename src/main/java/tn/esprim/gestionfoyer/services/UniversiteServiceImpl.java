@@ -1,9 +1,12 @@
 package tn.esprim.gestionfoyer.services;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprim.gestionfoyer.entities.Foyer;
 import tn.esprim.gestionfoyer.entities.Universite;
+import tn.esprim.gestionfoyer.repositories.FoyerRepository;
 import tn.esprim.gestionfoyer.repositories.UniversiteRepository;
 
 import java.util.List;
@@ -11,14 +14,17 @@ import java.util.List;
 @Service
 @AllArgsConstructor
 public class UniversiteServiceImpl implements IUniversiteService {
-    @Autowired
-    private UniversiteRepository universiteRepository;
 
+    private UniversiteRepository universiteRepository;
+    private FoyerRepository foyerRepository;
     public List<Universite> retrieveAllUniversites() {
         return universiteRepository.findAll();
     }
     public Universite retrieveUniversite(Long universiteId) {
         return universiteRepository.findById(universiteId).get();
+    }
+    public Universite retrieveNomUniversite(String nomUniversite) {
+        return (Universite) universiteRepository.findByNomUniversite(nomUniversite).get();
     }
     public Universite addUniversite(Universite u) {
         return universiteRepository.save(u);
@@ -28,5 +34,18 @@ public class UniversiteServiceImpl implements IUniversiteService {
     }
     public Universite modifyUniversite(Universite universite) {
         return universiteRepository.save(universite);
+    }
+    @Transactional
+    @Override
+    public Universite affecterFoyerAUniversitaire(Long foyerId, String nomUniversite) {
+        Foyer foyer = foyerRepository.findById(foyerId).orElseThrow(() -> new EntityNotFoundException("foyer intouvable ta3 l'ID : "+foyerId));
+        Universite universite = universiteRepository.findByNomUniversite(nomUniversite).orElseThrow(() -> new EntityNotFoundException("Universite intouvable ta3 l'ID : "+nomUniversite));
+        if(foyer.getUniversite() != null){
+            throw new IllegalStateException("foyer"+ foyerId +" deja affecte a une universite");}
+        if(universite.getFoyer() != null){
+            throw new IllegalStateException("universite"+ nomUniversite +" deja affecte a un foyer");}
+        universite.setFoyer(foyer);
+        foyer.setUniversite(universite);
+        return universite;
     }
 }
