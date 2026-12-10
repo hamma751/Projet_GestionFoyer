@@ -12,4 +12,5 @@ public interface IUniversiteService {
     public Universite modifyUniversite(Universite universite);
     public Universite retrieveNomUniversite(String nomUniversite);
     public Universite affecterFoyerAUniversitaire(Long foyerId, String nomUniversite);
+    public Universite deaffecterFoyerAUniversite(Long idUniversite);
 }

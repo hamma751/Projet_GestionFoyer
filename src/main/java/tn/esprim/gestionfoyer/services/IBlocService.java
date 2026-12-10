@@ -10,4 +10,6 @@ public interface IBlocService {
     Bloc addBloc(Bloc b);
     void removeBloc(Long blocId);
     Bloc modifyBloc(Bloc bloc);
+    Bloc affecterChambresABloc(List<Long> numChambre, Long idBloc);
+    public void listeChambresParBloc();
 }

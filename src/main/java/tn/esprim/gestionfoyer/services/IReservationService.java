@@ -10,4 +10,6 @@ public interface IReservationService {
     Reservation addReservation(Reservation r);
     void removeReservation(String reservationId);
     Reservation modifyReservation(Reservation reservation);
+    Reservation ajouterReservation(Long idBloc , Long cinEtudiant);
+
 }

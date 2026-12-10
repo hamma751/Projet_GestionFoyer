@@ -10,4 +10,7 @@ public interface IChambreService {
     public Chambre addChambre(Chambre c);
     public void removeChambre(Long chambreId);
     public Chambre modifyChambre(Chambre chambre);
+    List<Chambre> getChambresParNomUniversite(String nomUniversite);
+    void pourcentageChambreParTypeChambre();
+    void nbPlacesDisponibleParChambreAnneeEnCours();
 }

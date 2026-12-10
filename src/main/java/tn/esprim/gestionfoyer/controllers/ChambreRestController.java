@@ -51,4 +51,11 @@ public class ChambreRestController {
         Chambre chambre = chambreServiceImpl.modifyChambre(c);
         return chambre;
     }
+    // http://localhost:8089/tpfoyer/chambre/get-chambre-par-nom-universite
+    @Operation(description = "tala3 chambre f ay fac marbouta")
+    @GetMapping("/getChambresParNomUniversite/{nomUniv}")
+    public List<Chambre> getChambresParNomUniversite(@PathVariable ("nomUniv")String nomUniversite) {
+
+        return chambreServiceImpl.getChambresParNomUniversite(nomUniversite);
+    }
 }

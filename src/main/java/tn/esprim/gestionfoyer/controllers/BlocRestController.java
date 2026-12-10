@@ -50,4 +50,10 @@ public class BlocRestController {
     public Bloc modifyBloc(@RequestBody Bloc b) {
         return blocServiceImpl.modifyBloc(b);
     }
+    // http://localhost:8089/tpfoyer/bloc/add-rooms-to-bloc
+    @PutMapping("/affect-chambres-a-bloc/{blocId}")
+    public Bloc affecterChambresABloc(@PathVariable("blocId")Long idBloc ,
+                                      @RequestBody List<Long> numChambre) {
+        return blocServiceImpl.affecterChambresABloc(numChambre , idBloc);
+    }
 }

@@ -22,6 +22,6 @@ public class Bloc implements Serializable {
     private Foyer foyer;
 
     @JsonIgnore
-    @OneToMany(mappedBy = "bloc")
+    @OneToMany(mappedBy = "bloc", cascade = CascadeType.ALL , fetch = FetchType.EAGER)
     private List<Chambre> chambres;
 }

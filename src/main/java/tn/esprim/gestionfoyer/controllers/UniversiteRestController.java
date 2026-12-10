@@ -62,4 +62,9 @@ public class UniversiteRestController {
     @PostMapping("/affecterFoyerAUniversitaire/{foyerId}/{nomUniversite}")
     public Universite affecterFoyerAUniversitaire(@PathVariable("foyerId") Long foyerId, @PathVariable("nomUniversite") String nomUniversite) {
         return universiteServiceImpl.affecterFoyerAUniversitaire(foyerId, nomUniversite);}
+    // http://localhost:8089/tpfoyer/universite/deaffecterFoyerAUniversitaire/{idUniversite}
+    @Operation(description = "deaffecter un foyer a une universite")
+    @PutMapping("/deaffecterFoyerAUniversite/{idUniversite}")
+    public Universite deaffecterFoyerAUniversite(@PathVariable("idUniversite") Long idUniversite) {
+        return universiteServiceImpl.deaffecterFoyerAUniversite(idUniversite);}
 }

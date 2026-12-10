@@ -45,7 +45,17 @@ public class UniversiteServiceImpl implements IUniversiteService {
         if(universite.getFoyer() != null){
             throw new IllegalStateException("universite"+ nomUniversite +" deja affecte a un foyer");}
         universite.setFoyer(foyer);
-        foyer.setUniversite(universite);
         return universite;
     }
+    @Transactional
+    @Override
+    public Universite deaffecterFoyerAUniversite(Long idUniversite) {
+
+        Universite universite = universiteRepository.findById(idUniversite).orElseThrow(() -> new EntityNotFoundException("Universite introuvable de l'id : " + idUniversite));
+
+        if (universite.getFoyer() == null) { throw new IllegalStateException("Cette universite n'est pas affectee a un foyer");}
+        universite.setFoyer(null);
+        return universite;
+    }
+
 }
