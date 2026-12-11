@@ -1,5 +1,6 @@
 package tn.esprim.gestionfoyer.services;
 
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,5 +81,21 @@ public class ChambreServiceImpl implements IChambreService {
             double pourcentage = total == 0 ? 0 : chambreRepository.countByTypeC(type) * 100.0 / total;
             log.info("Le pourcentage des chambres pour le type "+type+" est égale à "+pourcentage);
         }
+    }
+    @Override
+    @Transactional
+    public List<Chambre> getChambresNonReserveParNomUniversiteEtTypeChambre(String nomUniversite, TypeChambre type) {
+        LocalDate now = LocalDate.now();
+        int annee = now.getMonthValue() >= 9 ? now.getYear() : now.getYear() - 1;
+        Date debut = Timestamp.valueOf(LocalDate.of(annee, 9, 1).atStartOfDay());
+        Date fin = Timestamp.valueOf(LocalDate.of(annee + 1, 8, 31).atTime(23, 59, 59));
+
+        return chambreRepository.trouverChambreParNomUniversite(nomUniversite).stream()
+                .filter(c -> c.getTypeC() == type)
+                .filter(c -> c.getReservations().stream().noneMatch(r ->
+                        r.isEstValide() && r.getAnneeUniversitaire() != null
+                                && !r.getAnneeUniversitaire().before(debut)
+                                && !r.getAnneeUniversitaire().after(fin)))
+                .toList();
     }
 }

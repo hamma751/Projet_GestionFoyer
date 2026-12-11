@@ -2,9 +2,13 @@ package tn.esprim.gestionfoyer.controllers;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tn.esprim.gestionfoyer.dto.EtudiantRequestDto;
+import tn.esprim.gestionfoyer.dto.EtudiantResponseDto;
 import tn.esprim.gestionfoyer.entities.Etudiant;
 import tn.esprim.gestionfoyer.services.EtudiantServiceImpl;
 
@@ -27,15 +31,17 @@ public class EtudiantRestController {
     // http://localhost:8089/tpfoyer/etudiant/retrieve-etudiant/{etudiant-id}
     @Operation(description = "Récupérer un étudiant par son ID")
     @GetMapping("/retrieve-etudiant/{etudiant-id}")
-    public Etudiant retrieveEtudiant(@PathVariable("etudiant-id") Long etudiantId) {
+    public EtudiantResponseDto retrieveEtudiant(@PathVariable("etudiant-id") Long etudiantId) {
         return etudiantServiceImpl.retrieveEtudiant(etudiantId);
     }
 
     // http://localhost:8089/tpfoyer/etudiant/add-etudiant
     @Operation(description = "Ajouter un étudiant")
     @PostMapping("/add-etudiant")
-    public Etudiant addEtudiant(@RequestBody Etudiant e) {
-        return etudiantServiceImpl.addEtudiant(e);
+    @ResponseStatus(HttpStatus.CREATED)
+    public EtudiantResponseDto addEtudiant(@Valid @RequestBody EtudiantRequestDto
+                                                   dto) {
+        return etudiantServiceImpl.addEtudiant(dto);
     }
 
     // http://localhost:8089/tpfoyer/etudiant/remove-etudiant/{etudiant-id}

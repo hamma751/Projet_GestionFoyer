@@ -4,12 +4,15 @@ import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprim.gestionfoyer.dto.ReservationResponseDto;
 import tn.esprim.gestionfoyer.entities.*;
+import tn.esprim.gestionfoyer.mapper.ReservationMapper;
 import tn.esprim.gestionfoyer.repositories.BlocRepository;
 import tn.esprim.gestionfoyer.repositories.EtudiantRepository;
 import tn.esprim.gestionfoyer.repositories.ReservationRepository;
 
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -20,9 +23,6 @@ public class ReservationServiceImpl implements IReservationService {
     private BlocRepository blocRepository;
     private EtudiantRepository etudiantRepository;
 
-    public List<Reservation> retrieveAllReservations() {
-        return reservationRepository.findAll();
-    }
     public Reservation retrieveReservation(String reservationId) {
         return reservationRepository.findById(reservationId).get();
     }
@@ -58,6 +58,7 @@ public class ReservationServiceImpl implements IReservationService {
                 .orElseThrow(() -> new IllegalStateException("Aucune chambre disponible dans ce bloc"));
 
         Reservation reservation = new Reservation();
+        reservation.setIdReservation(chambreDisponible.getNumeroChambre()+"-"+bloc.getNomBloc()+"-"+anneeUniversitaire);
         reservation.setAnneeUniversitaire(new java.util.Date());
         reservation.setEstValide(true);
         reservation.setChambre(chambreDisponible);
@@ -77,9 +78,7 @@ public class ReservationServiceImpl implements IReservationService {
     }
 
     private long nbReservation(Chambre c, String anneeUniversitaire){
-        return c.getReservations().stream()
-                .filter(r -> estDeAnnee(r, anneeUniversitaire))
-                .count();
+        return c.getReservations().stream().filter(r -> estDeAnnee(r, anneeUniversitaire)).count();
     }
 
     private int capacite(TypeChambre type){
@@ -88,5 +87,44 @@ public class ReservationServiceImpl implements IReservationService {
             case DOUBLE -> 2;
             case TRIPLE -> 3;
         };
+    }
+    private ReservationMapper reservationMapper;
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDto> retrieveAllReservations() {
+        return reservationMapper.toResponseDtos(reservationRepository.findAll());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDto> retrieveReservationsParEtudiant(Long cinEtudiant) {
+        return reservationMapper.toResponseDtos(reservationRepository.findByEtudiantsCin(cinEtudiant));
+    }
+    @Override
+    @Transactional
+    public Reservation annulerReservation(Long cinEtudiant) {
+        String annee = calculerAnneeUniversitaire(LocalDate.now());
+        Reservation reservation = reservationRepository.findByEtudiantsCin(cinEtudiant).stream()
+                .filter(r -> r.isEstValide() && estDeAnnee(r, annee))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Aucune reservation a annuler pour : " + cinEtudiant));
+
+        // désaffecter l'étudiant
+        reservation.getEtudiants().removeIf(e -> e.getCin() == cinEtudiant);
+
+        // plus personne : annuler et libérer la chambre
+        if (reservation.getEtudiants().isEmpty()) {
+            reservation.setEstValide(false);
+            reservation.setChambre(null);
+        }
+        return reservationRepository.save(reservation);
+    }
+    @Override
+    public List<Reservation> getReservationParAnneeUniversitaireEtNomUniversite(Date anneeUniversite, String nomUniversite) {
+        LocalDate date = new java.sql.Date(anneeUniversite.getTime()).toLocalDate();
+        int annee = date.getMonthValue() >= 9 ? date.getYear() : date.getYear() - 1;
+        Date debut = java.sql.Timestamp.valueOf(LocalDate.of(annee, 9, 1).atStartOfDay());
+        Date fin = java.sql.Timestamp.valueOf(LocalDate.of(annee + 1, 8, 31).atTime(23, 59, 59));
+        return reservationRepository.findByChambreBlocFoyerUniversiteNomUniversiteAndAnneeUniversitaireBetween(nomUniversite, debut, fin);
     }
 }

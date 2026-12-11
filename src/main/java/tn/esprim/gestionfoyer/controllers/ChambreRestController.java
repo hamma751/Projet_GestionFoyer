@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import tn.esprim.gestionfoyer.entities.Chambre;
+import tn.esprim.gestionfoyer.entities.TypeChambre;
 import tn.esprim.gestionfoyer.services.ChambreServiceImpl;
 
 import java.util.List;
@@ -57,5 +58,10 @@ public class ChambreRestController {
     public List<Chambre> getChambresParNomUniversite(@PathVariable ("nomUniv")String nomUniversite) {
 
         return chambreServiceImpl.getChambresParNomUniversite(nomUniversite);
+    }
+    @GetMapping("/non-reservees/{nomUniversite}/{type}")
+    public List<Chambre> getNonReservees(@PathVariable("nomUniversite") String nomUniversite,
+                                         @PathVariable("type") TypeChambre type) {
+        return chambreServiceImpl.getChambresNonReserveParNomUniversiteEtTypeChambre(nomUniversite, type);
     }
 }
